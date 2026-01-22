@@ -273,7 +273,6 @@
             margin-top: 10px;
             font-size: 14px;
             color: #fff;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
             white-space: nowrap;
         }
 
@@ -838,11 +837,18 @@
         const bgColorLabel = document.getElementById('bgColorLabel');
         const gridElement = document.querySelector('.grid');
         const templateElement = document.querySelector('.template');
+        const headerElement = document.querySelector('.header');
 
         bgColorPicker.addEventListener('input', function(e) {
             const color = e.target.value;
             gridElement.style.background = color;
             templateElement.style.background = color;
+            // 헤더에 이미지가 있으면 backgroundColor만, 없으면 background 전체 변경
+            if (headerElement.style.backgroundImage && headerElement.style.backgroundImage !== 'none') {
+                headerElement.style.backgroundColor = color;
+            } else {
+                headerElement.style.background = color;
+            }
             bgColorLabel.value = color;
         });
 
@@ -860,6 +866,12 @@
             if (/^#[0-9A-F]{6}$/i.test(color)) {
                 gridElement.style.background = color;
                 templateElement.style.background = color;
+                // 헤더에 이미지가 있으면 backgroundColor만, 없으면 background 전체 변경
+                if (headerElement.style.backgroundImage && headerElement.style.backgroundImage !== 'none') {
+                    headerElement.style.backgroundColor = color;
+                } else {
+                    headerElement.style.background = color;
+                }
                 bgColorPicker.value = color;
                 e.target.classList.remove('invalid');
             } else {
@@ -1188,7 +1200,7 @@
             if (type === 'grid') {
                 cropState.aspectRatio = 1; // 정사각형
             } else if (type === 'header') {
-                cropState.aspectRatio = 4; // 가로가 4배
+                cropState.aspectRatio = 12 / 4.55; // 템플릿 12:13, 헤더 35% = 12:4.55 (약 2.637)
             }
             
             image.src = imageSrc;
@@ -1465,7 +1477,9 @@
         // 헤더 이미지 직접 로드
         function loadHeaderImageDirect(imageSrc) {
             const header = document.getElementById('header');
+            const currentBgColor = document.getElementById('bgColorPicker').value;
             header.style.backgroundImage = `url(${imageSrc})`;
+            header.style.backgroundColor = currentBgColor;
         }
 
         // 그리드 이미지 직접 로드
@@ -1758,75 +1772,31 @@
         async function downloadImage() {
             const template = document.getElementById('template');
             
-            // 템플릿 복제본 생성
-            const clone = template.cloneNode(true);
-            clone.id = 'template-clone';
-            
-            // 복제본을 화면 밖에 배치하고 1200x1300 크기로 설정
-            clone.style.position = 'fixed';
-            clone.style.left = '-9999px';
-            clone.style.top = '0';
-            clone.style.width = '1200px';
-            clone.style.maxWidth = '1200px';
-            clone.style.height = '1300px';
-            clone.style.margin = '0';
-            clone.style.overflow = 'visible';
-            clone.style.display = 'flex';
-            clone.style.flexDirection = 'column';
-            clone.style.gap = '15px';
-            
-            document.body.appendChild(clone);
-            
-            // 헤더 높이 고정
-            const header = clone.querySelector('.header');
-            if (header) {
-                header.style.height = '420px';
-                header.style.minHeight = '420px';
-                header.style.maxHeight = '420px';
-                header.style.flex = 'none';
-            }
-            
-            // 그리드 높이 고정
-            const grid = clone.querySelector('.grid');
-            if (grid) {
-                grid.style.height = 'auto';
-                grid.style.flex = '1';
-                grid.style.display = 'grid';
-                grid.style.gridTemplateColumns = 'repeat(3, 1fr)';
-                grid.style.gridTemplateRows = 'repeat(2, 1fr)';
-                grid.style.gap = '30px';  // 20px * 1.5
-                grid.style.padding = '45px';  // 30px * 1.5
-                grid.style.paddingBottom = '60px';  // 40px * 1.5
-            }
-            
-            // 복제본에서 오버레이, 버튼 등 제거
-            const overlays = clone.querySelectorAll('.upload-overlay, .header-overlay');
+            // 오버레이, 버튼 등 임시로 숨기기
+            const overlays = template.querySelectorAll('.upload-overlay, .header-overlay');
             overlays.forEach(overlay => overlay.style.display = 'none');
             
-            const removeBtns = clone.querySelectorAll('.remove-sticker, .sticker-resize-handle, .remove-btn');
+            const removeBtns = template.querySelectorAll('.remove-sticker, .sticker-resize-handle, .remove-btn');
             removeBtns.forEach(btn => btn.style.display = 'none');
 
-            const editables = clone.querySelectorAll('.editable');
+            const editables = template.querySelectorAll('.editable');
             editables.forEach(el => {
                 el.style.outline = 'none';
             });
             
             // 렌더링을 위한 충분한 대기
-            await new Promise(resolve => setTimeout(resolve, 300));
+            await new Promise(resolve => setTimeout(resolve, 100));
             
             try {
-                const canvas = await html2canvas(clone, {
+                // 원본 템플릿을 scale 3배로 고해상도 캡처
+                const canvas = await html2canvas(template, {
                     backgroundColor: '#ffffff',
-                    scale: 1,
-                    width: 1200,
-                    height: 1300,
-                    x: 0,
-                    y: 0,
+                    scale: 3,  // 3배 고해상도
                     logging: false,
                     useCORS: true,
                     allowTaint: true,
-                    scrollY: 0,
-                    scrollX: 0
+                    scrollY: -window.scrollY,
+                    scrollX: -window.scrollX
                 });
                 
                 const link = document.createElement('a');
@@ -1838,8 +1808,12 @@
                 console.error(error);
             }
             
-            // 복제본 제거
-            document.body.removeChild(clone);
+            // 숨겼던 요소들 복구
+            overlays.forEach(overlay => overlay.style.display = '');
+            removeBtns.forEach(btn => btn.style.display = '');
+            editables.forEach(el => {
+                el.style.outline = '';
+            });
         }
     </script>
 </body>
