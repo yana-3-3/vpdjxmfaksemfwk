@@ -1,0 +1,1846 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>페어틀 만들기</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Malgun Gothic', sans-serif;
+            background: #f5f5f5;
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 900px;
+            width: 100%;
+        }
+
+        .controls {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            border: 1px solid #ddd;
+        }
+
+        .control-section {
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .control-section:last-child {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+
+        .section-title {
+            font-size: 12px;
+            font-weight: 600;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+        }
+
+        .control-row {
+            display: grid;
+            grid-template-columns: 80px 1fr auto;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+
+        .control-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .control-row label {
+            font-size: 12px;
+            color: #666;
+            font-weight: 500;
+        }
+
+        .control-row-compact {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .control-row-compact:last-child {
+            margin-bottom: 0;
+        }
+
+        .control-row-compact label {
+            font-size: 11px;
+            color: #666;
+            font-weight: 500;
+            min-width: 65px;
+            flex-shrink: 0;
+        }
+
+        .upload-sticker-btn-small {
+            padding: 6px 12px;
+            background: #333;
+            color: white;
+            border: 1px solid #333;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 11px;
+            font-weight: 500;
+            transition: all 0.3s;
+            flex-shrink: 0;
+        }
+
+        .upload-sticker-btn-small:hover {
+            background: #555;
+            border-color: #555;
+        }
+
+        .color-picker {
+            width: 40px;
+            height: 30px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            cursor: pointer;
+            padding: 2px;
+        }
+
+        .color-picker-small {
+            width: 35px;
+            height: 28px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            cursor: pointer;
+            padding: 2px;
+            flex-shrink: 0;
+        }
+
+        .color-code {
+            color: #999;
+            font-size: 11px;
+            font-family: monospace;
+        }
+
+        .color-code-small {
+            color: #999;
+            font-size: 10px;
+            font-family: monospace;
+        }
+
+        .color-input {
+            width: 65px;
+            padding: 4px 6px;
+            font-size: 10px;
+            font-family: monospace;
+            color: #666;
+            border: 1px solid #ddd;
+            border-radius: 3px;
+            text-align: center;
+            transition: border-color 0.2s;
+        }
+
+        .color-input:focus {
+            outline: none;
+            border-color: #333;
+        }
+
+        .color-input.invalid {
+            border-color: #ff6b6b;
+        }
+
+        .control-group input,
+        .control-group select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .upload-sticker-btn {
+            padding: 8px 16px;
+            background: #333;
+            color: white;
+            border: 1px solid #333;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .upload-sticker-btn:hover {
+            background: #555;
+            border-color: #555;
+        }
+
+        .template {
+            background: white;
+            border-radius: 0;
+            overflow: hidden;
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            aspect-ratio: 12 / 13;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .header {
+            background: #2a2a2a;
+            padding: 50px 40px;
+            position: relative;
+            height: 35%;
+            box-sizing: border-box;
+            background-size: cover;
+            background-position: center;
+            flex-shrink: 0;
+            cursor: pointer;
+        }
+
+        .header-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.3s;
+            color: white;
+            font-size: 18px;
+            font-weight: bold;
+            z-index: 1;
+            cursor: pointer;
+        }
+
+        .header:hover .header-overlay {
+            opacity: 1 !important;
+        }
+
+        .header-content {
+            position: relative;
+            z-index: 2;
+            pointer-events: none;
+        }
+        
+        .header-content * {
+            pointer-events: auto;
+        }
+
+        .title {
+            font-size: 72px;
+            font-style: italic;
+            font-weight: bold;
+            color: #fff;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.8);
+            white-space: nowrap;
+        }
+
+        .subtitle {
+            background: #333;
+            color: white;
+            display: inline-block;
+            padding: 8px 15px;
+            margin-top: 15px;
+            font-size: 14px;
+        }
+
+        .names {
+            margin-top: 10px;
+            font-size: 14px;
+            color: #fff;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+            white-space: nowrap;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            padding: 30px;
+            padding-bottom: 40px;
+            background: white;
+            flex: 1;
+            height: 60%;
+        }
+
+        .grid-item {
+            aspect-ratio: 1;
+            background: #d0d0d0;
+            border-radius: 10px;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .grid-item:hover {
+            transform: scale(1.02);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .grid-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .grid-item input[type="file"] {
+            display: none;
+        }
+
+        .upload-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.3s;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .grid-item:hover .upload-overlay {
+            opacity: 1;
+        }
+
+        .sticker {
+            position: absolute;
+            font-size: 40px;
+            cursor: move;
+            user-select: none;
+            z-index: 10;
+            filter: drop-shadow(2px 2px 4px rgba(0,0,0,0.3));
+        }
+
+        .sticker.image-sticker {
+            width: 100px;
+            height: 100px;
+        }
+
+        .sticker.image-sticker img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .sticker:hover {
+            transform: scale(1.1);
+        }
+
+        .sticker-resize-handle {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 20px;
+            height: 20px;
+            background: #333;
+            border-radius: 50%;
+            cursor: nwse-resize;
+            display: none;
+        }
+
+        .sticker:hover .sticker-resize-handle {
+            display: block;
+        }
+
+        .download-btn {
+            margin-top: 20px;
+            padding: 15px 30px;
+            background: #333;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s;
+        }
+
+        .download-btn:hover {
+            background: #555;
+        }
+
+        .editable {
+            cursor: move;
+            padding: 5px;
+            border-radius: 3px;
+            transition: background 0.3s;
+            position: relative;
+            display: inline-block;
+        }
+
+        .editable:hover {
+            background: rgba(255,255,255,0.1);
+            outline: 2px dashed rgba(255,255,255,0.5);
+        }
+
+        .editable.editing {
+            cursor: text;
+        }
+
+        .text-element {
+            position: absolute;
+            z-index: 5;
+        }
+
+        .text-element .remove-btn {
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            background: red;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            font-size: 10px;
+            display: none;
+            z-index: 6;
+        }
+
+        .text-element:hover .remove-btn {
+            display: block;
+        }
+
+        .text-element .remove-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .remove-sticker {
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            background: red;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 25px;
+            height: 25px;
+            cursor: pointer;
+            font-size: 12px;
+            display: none;
+            z-index: 11;
+        }
+
+        .sticker:hover .remove-sticker {
+            display: block;
+        }
+
+
+        #headerImageInput {
+            display: none;
+        }
+
+        #stickerImageInput {
+            display: none;
+        }
+
+        /* Layer Manager Modal */
+        .layer-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .layer-modal.active {
+            display: flex;
+        }
+
+        .layer-panel {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            width: 400px;
+            max-height: 600px;
+            overflow-y: auto;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+
+        .layer-panel h3 {
+            margin-bottom: 20px;
+            color: #333;
+            font-size: 20px;
+        }
+
+        .layer-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .layer-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            cursor: move;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .layer-item:hover {
+            background: #e9ecef;
+            border-color: #333;
+        }
+
+        .layer-item.dragging {
+            opacity: 0.5;
+        }
+
+        .layer-icon {
+            font-size: 24px;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: white;
+            border-radius: 5px;
+        }
+
+        .layer-info {
+            flex: 1;
+        }
+
+        .layer-name {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 3px;
+        }
+
+        .layer-type {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .layer-handle {
+            font-size: 20px;
+            color: #999;
+        }
+
+        .layer-close-btn {
+            margin-top: 20px;
+            padding: 12px;
+            background: #333;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            width: 100%;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .layer-close-btn:hover {
+            background: #555;
+        }
+
+        /* Image Crop Modal */
+        .crop-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.8);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .crop-modal.active {
+            display: flex;
+        }
+
+        .crop-panel {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            max-width: 600px;
+            width: 90%;
+        }
+
+        .crop-panel h3 {
+            margin-bottom: 15px;
+            color: #333;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .crop-help {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 15px;
+        }
+
+        .crop-container {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            margin: 0 auto 20px;
+            background: #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .crop-image-wrapper {
+            position: relative;
+            display: inline-block;
+            line-height: 0;
+            cursor: move;
+            overflow: hidden;
+        }
+
+        .crop-image {
+            display: block;
+            user-select: none;
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+
+        .crop-overlay-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            pointer-events: none;
+        }
+
+        .crop-box {
+            position: absolute;
+            border: 3px solid #2196F3;
+            box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.5);
+            pointer-events: none;
+        }
+
+        .crop-controls {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        .crop-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .crop-btn-cancel {
+            background: #f5f5f5;
+            color: #666;
+        }
+
+        .crop-btn-cancel:hover {
+            background: #e9e9e9;
+        }
+
+        .crop-btn-apply {
+            background: #333;
+            color: white;
+        }
+
+        .crop-btn-apply:hover {
+            background: #555;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="controls">
+            <h2 style="margin-bottom: 20px; color: #333; font-size: 18px; font-weight: 600;">설정</h2>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px;">
+                <!-- 추가 섹션 -->
+                <div class="control-section" style="border-bottom: none; margin-bottom: 0; padding-bottom: 0;">
+                    <h3 class="section-title">추가</h3>
+
+                    <div class="control-row-compact">
+                        <label>스티커</label>
+                        <button class="upload-sticker-btn-small" onclick="document.getElementById('stickerImageInput').click()">
+                            선택
+                        </button>
+                        <input type="file" id="stickerImageInput" accept="image/*">
+                    </div>
+
+                    <div class="control-row-compact">
+                        <label>페어 이름</label>
+                        <button class="upload-sticker-btn-small" onclick="addTextElement('title')" id="addTitleBtn">
+                            추가
+                        </button>
+                    </div>
+
+                    <div class="control-row-compact">
+                        <label>텍스트</label>
+                        <button class="upload-sticker-btn-small" onclick="addTextElement('names')" id="addNamesBtn">
+                            추가
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 색상 섹션 -->
+                <div class="control-section" style="border-bottom: none; margin-bottom: 0; padding-bottom: 0;">
+                    <h3 class="section-title">색상</h3>
+                    
+                    <div class="control-row-compact">
+                        <label>배경</label>
+                        <input type="color" id="bgColorPicker" value="#ffffff" class="color-picker-small">
+                        <input type="text" id="bgColorLabel" value="#ffffff" class="color-input" maxlength="7">
+                    </div>
+
+                    <div class="control-row-compact">
+                        <label>페어 이름</label>
+                        <input type="color" id="titleColorPicker" value="#ffffff" class="color-picker-small">
+                        <input type="text" id="titleColorLabel" value="#ffffff" class="color-input" maxlength="7">
+                    </div>
+
+                    <div class="control-row-compact">
+                        <label>텍스트</label>
+                        <input type="color" id="textColorPicker" value="#ffffff" class="color-picker-small">
+                        <input type="text" id="textColorLabel" value="#ffffff" class="color-input" maxlength="7">
+                    </div>
+                </div>
+            </div>
+
+            <!-- 레이어 섹션 -->
+            <div class="control-section" style="padding-top: 15px;">
+                <button class="upload-sticker-btn" onclick="openLayerManager()" style="width: 100%;">
+                    레이어 순서 변경
+                </button>
+            </div>
+        </div>
+
+        <div class="template" id="template">
+            <input type="file" id="headerImageInput" accept="image/*" style="display: none;">
+            <div class="header" id="header" onclick="handleHeaderClick(event)">
+                <div class="header-overlay">헤더 배경 이미지 변경</div>
+                <div class="header-content" style="position: relative; z-index: 3;">
+                </div>
+            </div>
+            
+            <div class="grid">
+                <div class="grid-item" onclick="document.getElementById('file1').click()">
+                    <input type="file" id="file1" accept="image/*" onchange="loadImage(this, 0)">
+                    <div class="upload-overlay">이미지 업로드</div>
+                </div>
+                <div class="grid-item" onclick="document.getElementById('file2').click()">
+                    <input type="file" id="file2" accept="image/*" onchange="loadImage(this, 1)">
+                    <div class="upload-overlay">이미지 업로드</div>
+                </div>
+                <div class="grid-item" onclick="document.getElementById('file3').click()">
+                    <input type="file" id="file3" accept="image/*" onchange="loadImage(this, 2)">
+                    <div class="upload-overlay">이미지 업로드</div>
+                </div>
+                <div class="grid-item" onclick="document.getElementById('file4').click()">
+                    <input type="file" id="file4" accept="image/*" onchange="loadImage(this, 3)">
+                    <div class="upload-overlay">이미지 업로드</div>
+                </div>
+                <div class="grid-item" onclick="document.getElementById('file5').click()">
+                    <input type="file" id="file5" accept="image/*" onchange="loadImage(this, 4)">
+                    <div class="upload-overlay">이미지 업로드</div>
+                </div>
+                <div class="grid-item" onclick="document.getElementById('file6').click()">
+                    <input type="file" id="file6" accept="image/*" onchange="loadImage(this, 5)">
+                    <div class="upload-overlay">이미지 업로드</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Layer Manager Modal -->
+        <div class="layer-modal" id="layerModal">
+            <div class="layer-panel">
+                <h3>레이어 순서 관리</h3>
+                <p style="color: #666; font-size: 13px; margin-bottom: 15px;">드래그해서 순서를 변경하세요. 위에 있을수록 앞에 표시됩니다.</p>
+                <div class="layer-list" id="layerList"></div>
+                <button class="layer-close-btn" onclick="closeLayerManager()">닫기</button>
+            </div>
+        </div>
+
+        <!-- Image Crop Modal -->
+        <div class="crop-modal" id="cropModal">
+            <div class="crop-panel">
+                <h3>이미지 조절</h3>
+                <div class="crop-help">
+                    💡 드래그로 이미지 이동 / 마우스 휠로 확대/축소
+                </div>
+                <div class="crop-container" id="cropContainer">
+                    <div class="crop-image-wrapper" id="cropImageWrapper">
+                        <img id="cropImage" class="crop-image" src="" alt="crop">
+                        <div class="crop-overlay-layer">
+                            <div class="crop-box" id="cropBox"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="crop-controls">
+                    <button class="crop-btn crop-btn-cancel" onclick="cancelCrop()">취소</button>
+                    <button class="crop-btn crop-btn-apply" onclick="applyCrop()">적용</button>
+                </div>
+            </div>
+        </div>
+
+        <button class="download-btn" onclick="downloadImage()">이미지로 다운로드</button>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script>
+        // 배경 색상 변경
+        const bgColorPicker = document.getElementById('bgColorPicker');
+        const bgColorLabel = document.getElementById('bgColorLabel');
+        const gridElement = document.querySelector('.grid');
+        const templateElement = document.querySelector('.template');
+
+        bgColorPicker.addEventListener('input', function(e) {
+            const color = e.target.value;
+            gridElement.style.background = color;
+            templateElement.style.background = color;
+            bgColorLabel.value = color;
+        });
+
+        // 배경 색상 입력 필드
+        bgColorLabel.addEventListener('input', function(e) {
+            let color = e.target.value.trim();
+            
+            // #이 없으면 추가
+            if (color && !color.startsWith('#')) {
+                color = '#' + color;
+                e.target.value = color;
+            }
+            
+            // 유효한 hex 색상인지 확인
+            if (/^#[0-9A-F]{6}$/i.test(color)) {
+                gridElement.style.background = color;
+                templateElement.style.background = color;
+                bgColorPicker.value = color;
+                e.target.classList.remove('invalid');
+            } else {
+                e.target.classList.add('invalid');
+            }
+        });
+
+        bgColorLabel.addEventListener('blur', function(e) {
+            // blur시 잘못된 값이면 원래 값으로 복구
+            if (e.target.classList.contains('invalid')) {
+                e.target.value = bgColorPicker.value;
+                e.target.classList.remove('invalid');
+            }
+        });
+
+        // 페어 이름 색상 변경
+        const titleColorPicker = document.getElementById('titleColorPicker');
+        const titleColorLabel = document.getElementById('titleColorLabel');
+        let currentTitleColor = '#ffffff';
+
+        titleColorPicker.addEventListener('input', function(e) {
+            currentTitleColor = e.target.value;
+            titleColorLabel.value = currentTitleColor;
+            
+            // 모든 title 요소에 색상 적용
+            const titleElements = document.querySelectorAll('.title');
+            titleElements.forEach(el => {
+                el.style.color = currentTitleColor;
+            });
+        });
+
+        // 페어 이름 색상 입력 필드
+        titleColorLabel.addEventListener('input', function(e) {
+            let color = e.target.value.trim();
+            
+            if (color && !color.startsWith('#')) {
+                color = '#' + color;
+                e.target.value = color;
+            }
+            
+            if (/^#[0-9A-F]{6}$/i.test(color)) {
+                currentTitleColor = color;
+                titleColorPicker.value = color;
+                const titleElements = document.querySelectorAll('.title');
+                titleElements.forEach(el => {
+                    el.style.color = currentTitleColor;
+                });
+                e.target.classList.remove('invalid');
+            } else {
+                e.target.classList.add('invalid');
+            }
+        });
+
+        titleColorLabel.addEventListener('blur', function(e) {
+            if (e.target.classList.contains('invalid')) {
+                e.target.value = currentTitleColor;
+                e.target.classList.remove('invalid');
+            }
+        });
+
+        // 텍스트 색상 변경
+        const textColorPicker = document.getElementById('textColorPicker');
+        const textColorLabel = document.getElementById('textColorLabel');
+        let currentTextColor = '#ffffff';
+
+        textColorPicker.addEventListener('input', function(e) {
+            currentTextColor = e.target.value;
+            textColorLabel.value = currentTextColor;
+            
+            // 모든 names 요소에 색상 적용
+            const textElements = document.querySelectorAll('.names');
+            textElements.forEach(el => {
+                el.style.color = currentTextColor;
+            });
+        });
+
+        // 텍스트 색상 입력 필드
+        textColorLabel.addEventListener('input', function(e) {
+            let color = e.target.value.trim();
+            
+            if (color && !color.startsWith('#')) {
+                color = '#' + color;
+                e.target.value = color;
+            }
+            
+            if (/^#[0-9A-F]{6}$/i.test(color)) {
+                currentTextColor = color;
+                textColorPicker.value = color;
+                const textElements = document.querySelectorAll('.names');
+                textElements.forEach(el => {
+                    el.style.color = currentTextColor;
+                });
+                e.target.classList.remove('invalid');
+            } else {
+                e.target.classList.add('invalid');
+            }
+        });
+
+        textColorLabel.addEventListener('blur', function(e) {
+            if (e.target.classList.contains('invalid')) {
+                e.target.value = currentTextColor;
+                e.target.classList.remove('invalid');
+            }
+        });
+
+        // 텍스트 요소 추가 여부 추적
+        const textElementsAdded = {
+            title: false,
+            subtitle: false,
+            names: false
+        };
+
+        // 텍스트 요소 추가 함수
+        function addTextElement(type) {
+            if (textElementsAdded[type]) {
+                alert('이 텍스트 요소는 이미 추가되었습니다!');
+                return;
+            }
+
+            const headerContent = document.querySelector('.header-content');
+            const textElement = document.createElement('div');
+            textElement.className = 'text-element';
+            
+            let elementId, layerName, defaultText, className;
+            
+            if (type === 'title') {
+                elementId = 'titleElement';
+                layerName = '페어 이름';
+                defaultText = 'Fair-name';
+                className = 'title';
+            } else if (type === 'subtitle') {
+                elementId = 'subtitleElement';
+                layerName = '관계성 요약';
+                defaultText = '관계성 요약을 적는 란 (ex. 소꿉친구 CP)';
+                className = 'subtitle';
+            } else if (type === 'names') {
+                elementId = 'namesElement';
+                layerName = '텍스트';
+                defaultText = '텍스트를 입력하세요';
+                className = 'names';
+            }
+            
+            textElement.id = elementId;
+            textElement.dataset.layerName = layerName;
+            textElement.dataset.layerType = '텍스트';
+            textElement.style.left = '30px';
+            textElement.style.top = (40 + Object.values(textElementsAdded).filter(v => v).length * 60) + 'px';
+            
+            const editableDiv = document.createElement('div');
+            editableDiv.className = className + ' editable';
+            editableDiv.contentEditable = 'true';
+            editableDiv.textContent = defaultText;
+            
+            // 타입에 따라 적절한 색상 적용
+            if (type === 'title') {
+                editableDiv.style.color = currentTitleColor;
+            } else if (type === 'names') {
+                editableDiv.style.color = currentTextColor;
+            }
+            
+            // 제거 버튼
+            const removeBtn = document.createElement('button');
+            removeBtn.className = 'remove-btn';
+            removeBtn.textContent = '×';
+            removeBtn.onclick = function(e) {
+                e.stopPropagation();
+                textElement.remove();
+                textElementsAdded[type] = false;
+                updateAddButton(type);
+            };
+            
+            textElement.appendChild(editableDiv);
+            textElement.appendChild(removeBtn);
+            headerContent.appendChild(textElement);
+            
+            makeTextDraggable(textElement);
+            textElementsAdded[type] = true;
+            updateAddButton(type);
+        }
+
+        // 버튼 상태 업데이트
+        function updateAddButton(type) {
+            const buttonMap = {
+                title: 'addTitleBtn',
+                subtitle: 'addSubtitleBtn',
+                names: 'addNamesBtn'
+            };
+            
+            const btn = document.getElementById(buttonMap[type]);
+            if (textElementsAdded[type]) {
+                btn.style.opacity = '0.5';
+                btn.style.cursor = 'not-allowed';
+            } else {
+                btn.style.opacity = '1';
+                btn.style.cursor = 'pointer';
+            }
+        }
+
+        // 텍스트 요소들을 드래그 가능하게 만들기 (초기 로드)
+        const textElements = ['titleElement', 'subtitleElement', 'namesElement'];
+        textElements.forEach(id => {
+            const element = document.getElementById(id);
+            if (element) {
+                makeTextDraggable(element);
+            }
+        });
+
+        function makeTextDraggable(element) {
+            let isDragging = false;
+            let isEditing = false;
+            let currentX, currentY, initialX, initialY;
+
+            const editableChild = element.querySelector('.editable');
+
+            element.addEventListener('mousedown', function(e) {
+                // contenteditable 요소 내부를 클릭한 경우
+                if (e.target === editableChild || editableChild.contains(e.target)) {
+                    if (isEditing) return; // 이미 편집 중이면 드래그 안함
+                }
+                
+                isDragging = true;
+                initialX = e.clientX - element.offsetLeft;
+                initialY = e.clientY - element.offsetTop;
+                element.style.cursor = 'grabbing';
+                e.preventDefault();
+            });
+
+            // 더블클릭으로 편집 모드 활성화
+            editableChild.addEventListener('dblclick', function(e) {
+                isEditing = true;
+                editableChild.classList.add('editing');
+                editableChild.focus();
+                e.stopPropagation();
+            });
+
+            // 편집 모드 해제
+            editableChild.addEventListener('blur', function() {
+                isEditing = false;
+                editableChild.classList.remove('editing');
+            });
+
+            document.addEventListener('mousemove', function(e) {
+                if (isDragging && !isEditing) {
+                    e.preventDefault();
+                    currentX = e.clientX - initialX;
+                    currentY = e.clientY - initialY;
+                    element.style.left = currentX + 'px';
+                    element.style.top = currentY + 'px';
+                }
+            });
+
+            document.addEventListener('mouseup', function() {
+                if (isDragging) {
+                    isDragging = false;
+                    element.style.cursor = 'move';
+                }
+            });
+        }
+
+        // 헤더 클릭 처리 - 헤더 컨텐츠가 아닌 경우에만 파일 선택
+        function handleHeaderClick(event) {
+            // 헤더 컨텐츠 영역이나 그 자식 요소를 클릭한 경우 무시
+            const headerContent = document.querySelector('.header-content');
+            if (headerContent.contains(event.target) && event.target !== headerContent) {
+                return;
+            }
+            
+            // 파일 선택 다이얼로그 열기
+            document.getElementById('headerImageInput').click();
+        }
+
+        // 헤더 배경 이미지 업로드 - 크롭 모달 열기
+        document.getElementById('headerImageInput').addEventListener('change', function(e) {
+            if (e.target.files && e.target.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    openCropModal(event.target.result, 'header');
+                };
+                reader.readAsDataURL(e.target.files[0]);
+            }
+        });
+
+        // 이미지 스티커 업로드
+        document.getElementById('stickerImageInput').addEventListener('change', function(e) {
+            if (e.target.files && e.target.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    addImageSticker(event.target.result);
+                };
+                reader.readAsDataURL(e.target.files[0]);
+            }
+        });
+
+        // 크롭 관련 변수
+        let currentCropType = null;
+        let currentGridIndex = null;
+        let cropState = {
+            isDragging: false,
+            startX: 0,
+            startY: 0,
+            imageX: 0,
+            imageY: 0,
+            imageScale: 1,
+            imageDisplayWidth: 0,
+            imageDisplayHeight: 0,
+            imageNaturalWidth: 0,
+            imageNaturalHeight: 0,
+            cropBoxX: 0,
+            cropBoxY: 0,
+            cropBoxWidth: 0,
+            cropBoxHeight: 0,
+            aspectRatio: null
+        };
+
+        // 크롭 모달 열기
+        function openCropModal(imageSrc, type, gridIndex = null) {
+            const modal = document.getElementById('cropModal');
+            const image = document.getElementById('cropImage');
+            const wrapper = document.getElementById('cropImageWrapper');
+            const cropBox = document.getElementById('cropBox');
+            
+            currentCropType = type;
+            currentGridIndex = gridIndex;
+            
+            // 비율 설정
+            if (type === 'grid') {
+                cropState.aspectRatio = 1; // 정사각형
+            } else if (type === 'header') {
+                cropState.aspectRatio = 4; // 가로가 4배
+            }
+            
+            image.src = imageSrc;
+            modal.classList.add('active');
+            
+            // 이미지 로드 후 초기화
+            image.onload = function() {
+                // wrapper 크기 설정
+                const wrapper = document.getElementById('cropImageWrapper');
+                const maxWidth = 500;
+                const maxHeight = 500;
+                
+                let displayWidth = image.naturalWidth;
+                let displayHeight = image.naturalHeight;
+                
+                // 최대 크기에 맞게 조정
+                if (displayWidth > maxWidth || displayHeight > maxHeight) {
+                    const ratio = Math.min(maxWidth / displayWidth, maxHeight / displayHeight);
+                    displayWidth = displayWidth * ratio;
+                    displayHeight = displayHeight * ratio;
+                }
+                
+                wrapper.style.width = displayWidth + 'px';
+                wrapper.style.height = displayHeight + 'px';
+                
+                image.style.width = displayWidth + 'px';
+                image.style.height = displayHeight + 'px';
+                
+                cropState.imageNaturalWidth = image.naturalWidth;
+                cropState.imageNaturalHeight = image.naturalHeight;
+                cropState.imageDisplayWidth = displayWidth;
+                cropState.imageDisplayHeight = displayHeight;
+                
+                // 초기 크롭 박스 크기 설정 (이미지의 70% 크기, 중앙)
+                const maxSize = Math.min(cropState.imageDisplayWidth, cropState.imageDisplayHeight) * 0.7;
+                
+                if (cropState.aspectRatio) {
+                    if (cropState.aspectRatio > 1) {
+                        // 가로가 더 긴 경우
+                        cropState.cropBoxWidth = maxSize * cropState.aspectRatio;
+                        cropState.cropBoxHeight = maxSize;
+                        if (cropState.cropBoxWidth > cropState.imageDisplayWidth * 0.8) {
+                            cropState.cropBoxWidth = cropState.imageDisplayWidth * 0.8;
+                            cropState.cropBoxHeight = cropState.cropBoxWidth / cropState.aspectRatio;
+                        }
+                    } else {
+                        // 세로가 더 긴 경우 또는 정사각형
+                        cropState.cropBoxWidth = maxSize;
+                        cropState.cropBoxHeight = maxSize / cropState.aspectRatio;
+                    }
+                } else {
+                    cropState.cropBoxWidth = maxSize;
+                    cropState.cropBoxHeight = maxSize;
+                }
+                
+                cropState.cropBoxX = (cropState.imageDisplayWidth - cropState.cropBoxWidth) / 2;
+                cropState.cropBoxY = (cropState.imageDisplayHeight - cropState.cropBoxHeight) / 2;
+                
+                // 이미지 초기 스케일 설정 (크롭 박스를 꽉 채우도록)
+                const minScaleX = cropState.cropBoxWidth / cropState.imageDisplayWidth;
+                const minScaleY = cropState.cropBoxHeight / cropState.imageDisplayHeight;
+                cropState.imageScale = Math.max(minScaleX, minScaleY);
+                
+                // 이미지 초기 위치 (크롭 박스 중앙에 맞춤)
+                const scaledWidth = cropState.imageDisplayWidth * cropState.imageScale;
+                const scaledHeight = cropState.imageDisplayHeight * cropState.imageScale;
+                cropState.imageX = cropState.cropBoxX - (scaledWidth - cropState.cropBoxWidth) / 2;
+                cropState.imageY = cropState.cropBoxY - (scaledHeight - cropState.cropBoxHeight) / 2;
+                
+                updateCropBox();
+                updateImageTransform();
+                
+                // 이벤트 리스너
+                wrapper.addEventListener('mousedown', handleImageMouseDown);
+                wrapper.addEventListener('mousemove', handleImageMouseMove);
+                wrapper.addEventListener('mouseup', handleImageMouseUp);
+                wrapper.addEventListener('wheel', handleImageWheel, { passive: false });
+            };
+        }
+
+        function handleImageMouseDown(e) {
+            if (e.target.classList.contains('crop-handle') || e.target.id === 'cropBox') {
+                // 크롭 박스 리사이즈 시작
+                if (e.target.classList.contains('crop-handle')) {
+                    e.preventDefault();
+                    // 리사이즈는 비활성화
+                }
+                return;
+            }
+            
+            cropState.isDragging = true;
+            cropState.startX = e.clientX - cropState.imageX;
+            cropState.startY = e.clientY - cropState.imageY;
+            e.preventDefault();
+        }
+
+        function handleImageMouseMove(e) {
+            if (!cropState.isDragging) return;
+            
+            let newX = e.clientX - cropState.startX;
+            let newY = e.clientY - cropState.startY;
+            
+            // 이미지가 크롭 박스를 벗어나지 않도록 제한
+            const scaledWidth = cropState.imageDisplayWidth * cropState.imageScale;
+            const scaledHeight = cropState.imageDisplayHeight * cropState.imageScale;
+            
+            const minX = cropState.cropBoxX + cropState.cropBoxWidth - scaledWidth;
+            const maxX = cropState.cropBoxX;
+            const minY = cropState.cropBoxY + cropState.cropBoxHeight - scaledHeight;
+            const maxY = cropState.cropBoxY;
+            
+            newX = Math.max(minX, Math.min(newX, maxX));
+            newY = Math.max(minY, Math.min(newY, maxY));
+            
+            cropState.imageX = newX;
+            cropState.imageY = newY;
+            
+            updateImageTransform();
+        }
+
+        function handleImageMouseUp() {
+            cropState.isDragging = false;
+        }
+
+        function handleImageWheel(e) {
+            e.preventDefault();
+            
+            const delta = e.deltaY > 0 ? 0.95 : 1.05;
+            const newScale = cropState.imageScale * delta;
+            
+            // 최소 스케일: 크롭 박스를 꽉 채우는 크기
+            const minScaleX = cropState.cropBoxWidth / cropState.imageDisplayWidth;
+            const minScaleY = cropState.cropBoxHeight / cropState.imageDisplayHeight;
+            const minScale = Math.max(minScaleX, minScaleY);
+            
+            // 최대 스케일 제한
+            const maxScale = 5;
+            
+            if (newScale < minScale || newScale > maxScale) return;
+            
+            // 마우스 위치 기준으로 줌
+            const rect = e.currentTarget.getBoundingClientRect();
+            const mouseX = e.clientX - rect.left;
+            const mouseY = e.clientY - rect.top;
+            
+            const oldScale = cropState.imageScale;
+            cropState.imageScale = newScale;
+            
+            // 마우스 위치 기준으로 x, y 조정
+            let newX = mouseX - (mouseX - cropState.imageX) * (newScale / oldScale);
+            let newY = mouseY - (mouseY - cropState.imageY) * (newScale / oldScale);
+            
+            // 이미지가 크롭 박스를 벗어나지 않도록 재조정
+            const scaledWidth = cropState.imageDisplayWidth * cropState.imageScale;
+            const scaledHeight = cropState.imageDisplayHeight * cropState.imageScale;
+            
+            const minX = cropState.cropBoxX + cropState.cropBoxWidth - scaledWidth;
+            const maxX = cropState.cropBoxX;
+            const minY = cropState.cropBoxY + cropState.cropBoxHeight - scaledHeight;
+            const maxY = cropState.cropBoxY;
+            
+            newX = Math.max(minX, Math.min(newX, maxX));
+            newY = Math.max(minY, Math.min(newY, maxY));
+            
+            cropState.imageX = newX;
+            cropState.imageY = newY;
+            
+            updateImageTransform();
+        }
+
+        function updateCropBox() {
+            const cropBox = document.getElementById('cropBox');
+            cropBox.style.left = cropState.cropBoxX + 'px';
+            cropBox.style.top = cropState.cropBoxY + 'px';
+            cropBox.style.width = cropState.cropBoxWidth + 'px';
+            cropBox.style.height = cropState.cropBoxHeight + 'px';
+        }
+
+        function updateImageTransform() {
+            const image = document.getElementById('cropImage');
+            image.style.transform = `translate(${cropState.imageX}px, ${cropState.imageY}px) scale(${cropState.imageScale})`;
+            image.style.transformOrigin = '0 0';
+        }
+
+        // 크롭 취소
+        function cancelCrop() {
+            const modal = document.getElementById('cropModal');
+            const wrapper = document.getElementById('cropImageWrapper');
+            
+            modal.classList.remove('active');
+            
+            // 이벤트 리스너 제거
+            wrapper.removeEventListener('mousedown', handleImageMouseDown);
+            wrapper.removeEventListener('mousemove', handleImageMouseMove);
+            wrapper.removeEventListener('mouseup', handleImageMouseUp);
+            wrapper.removeEventListener('wheel', handleImageWheel);
+            
+            // 상태 초기화
+            currentCropType = null;
+            currentGridIndex = null;
+            cropState = {
+                isDragging: false,
+                startX: 0,
+                startY: 0,
+                imageX: 0,
+                imageY: 0,
+                imageScale: 1,
+                imageDisplayWidth: 0,
+                imageDisplayHeight: 0,
+                imageNaturalWidth: 0,
+                imageNaturalHeight: 0,
+                cropBoxX: 0,
+                cropBoxY: 0,
+                cropBoxWidth: 0,
+                cropBoxHeight: 0,
+                aspectRatio: null
+            };
+            
+            // 파일 입력 초기화
+            document.getElementById('headerImageInput').value = '';
+            const fileInputs = document.querySelectorAll('input[type="file"][id^="file"]');
+            fileInputs.forEach(input => input.value = '');
+        }
+
+        // 크롭 적용
+        function applyCrop() {
+            const image = document.getElementById('cropImage');
+            
+            // 실제 이미지에서의 크롭 박스 위치 계산
+            const scaleX = cropState.imageNaturalWidth / cropState.imageDisplayWidth;
+            const scaleY = cropState.imageNaturalHeight / cropState.imageDisplayHeight;
+            
+            // 이미지 변환을 고려한 크롭 영역 계산
+            const cropX = (cropState.cropBoxX - cropState.imageX) / cropState.imageScale;
+            const cropY = (cropState.cropBoxY - cropState.imageY) / cropState.imageScale;
+            const cropWidth = cropState.cropBoxWidth / cropState.imageScale;
+            const cropHeight = cropState.cropBoxHeight / cropState.imageScale;
+            
+            // 실제 이미지 좌표로 변환
+            const actualCropX = cropX * scaleX;
+            const actualCropY = cropY * scaleY;
+            const actualCropWidth = cropWidth * scaleX;
+            const actualCropHeight = cropHeight * scaleY;
+            
+            // Canvas에 크롭된 영역 그리기
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(actualCropWidth);
+            canvas.height = Math.round(actualCropHeight);
+            const ctx = canvas.getContext('2d');
+            
+            ctx.drawImage(
+                image,
+                actualCropX,
+                actualCropY,
+                actualCropWidth,
+                actualCropHeight,
+                0, 0,
+                canvas.width,
+                canvas.height
+            );
+            
+            const croppedImage = canvas.toDataURL('image/png', 1.0);
+            
+            // 타입에 따라 적용
+            if (currentCropType === 'header') {
+                loadHeaderImageDirect(croppedImage);
+            } else if (currentCropType === 'grid') {
+                loadGridImageDirect(croppedImage, currentGridIndex);
+            }
+            
+            cancelCrop();
+        }
+
+        // 헤더 이미지 직접 로드
+        function loadHeaderImageDirect(imageSrc) {
+            const header = document.getElementById('header');
+            header.style.backgroundImage = `url(${imageSrc})`;
+        }
+
+        // 그리드 이미지 직접 로드
+        function loadGridImageDirect(imageSrc, index) {
+            const gridItems = document.querySelectorAll('.grid-item');
+            const img = document.createElement('img');
+            img.src = imageSrc;
+            
+            const existingImg = gridItems[index].querySelector('img');
+            if (existingImg) {
+                existingImg.remove();
+            }
+            
+            gridItems[index].appendChild(img);
+        }
+
+        // 이미지 로드 (6개 칸)
+        function loadImage(input, index) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    openCropModal(e.target.result, 'grid', index);
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        // 이미지 스티커 추가
+        let stickerCount = 0;
+        function addImageSticker(imageSrc) {
+            const template = document.getElementById('template');
+            const sticker = document.createElement('div');
+            sticker.className = 'sticker image-sticker';
+            sticker.id = 'sticker-' + stickerCount;
+            sticker.dataset.layerName = '이미지 스티커 ' + (stickerCount + 1);
+            sticker.dataset.layerType = '이미지';
+            stickerCount++;
+            
+            const img = document.createElement('img');
+            img.src = imageSrc;
+            sticker.appendChild(img);
+            
+            // 랜덤 위치에 배치
+            sticker.style.left = Math.random() * 60 + 20 + '%';
+            sticker.style.top = Math.random() * 60 + 20 + '%';
+            
+            // 제거 버튼
+            const removeBtn = document.createElement('button');
+            removeBtn.className = 'remove-sticker';
+            removeBtn.textContent = '×';
+            removeBtn.onclick = function(e) {
+                e.stopPropagation();
+                sticker.remove();
+            };
+            sticker.appendChild(removeBtn);
+
+            // 크기 조절 핸들
+            const resizeHandle = document.createElement('div');
+            resizeHandle.className = 'sticker-resize-handle';
+            sticker.appendChild(resizeHandle);
+            
+            makeDraggable(sticker);
+            makeResizable(sticker, resizeHandle);
+            
+            template.appendChild(sticker);
+        }
+
+        // 레이어 관리자 열기
+        function openLayerManager() {
+            const modal = document.getElementById('layerModal');
+            const layerList = document.getElementById('layerList');
+            layerList.innerHTML = '';
+            
+            // 모든 레이어 요소 수집 (z-index 순서대로)
+            const template = document.getElementById('template');
+            const allLayers = [];
+            
+            // 텍스트 요소들
+            const textElements = template.querySelectorAll('.text-element');
+            textElements.forEach(el => {
+                allLayers.push({
+                    element: el,
+                    zIndex: parseInt(el.style.zIndex || 5),
+                    name: el.dataset.layerName,
+                    type: el.dataset.layerType
+                });
+            });
+            
+            // 이미지 스티커들
+            const stickers = template.querySelectorAll('.sticker');
+            stickers.forEach(el => {
+                allLayers.push({
+                    element: el,
+                    zIndex: parseInt(el.style.zIndex || 10),
+                    name: el.dataset.layerName,
+                    type: el.dataset.layerType
+                });
+            });
+            
+            // z-index 역순으로 정렬 (높은 게 먼저)
+            allLayers.sort((a, b) => b.zIndex - a.zIndex);
+            
+            // 레이어 아이템 생성
+            allLayers.forEach((layer, index) => {
+                const item = document.createElement('div');
+                item.className = 'layer-item';
+                item.draggable = true;
+                item.dataset.elementId = layer.element.id;
+                
+                const icon = document.createElement('div');
+                icon.className = 'layer-icon';
+                icon.textContent = layer.type === '텍스트' ? 'T' : 'I';
+                icon.style.fontWeight = 'bold';
+                icon.style.color = '#666';
+                
+                const info = document.createElement('div');
+                info.className = 'layer-info';
+                
+                const name = document.createElement('div');
+                name.className = 'layer-name';
+                name.textContent = layer.name;
+                
+                const type = document.createElement('div');
+                type.className = 'layer-type';
+                type.textContent = layer.type;
+                
+                info.appendChild(name);
+                info.appendChild(type);
+                
+                const handle = document.createElement('div');
+                handle.className = 'layer-handle';
+                handle.textContent = '☰';
+                
+                item.appendChild(icon);
+                item.appendChild(info);
+                item.appendChild(handle);
+                
+                layerList.appendChild(item);
+                
+                // 드래그 이벤트
+                item.addEventListener('dragstart', handleDragStart);
+                item.addEventListener('dragover', handleDragOver);
+                item.addEventListener('drop', handleDrop);
+                item.addEventListener('dragend', handleDragEnd);
+            });
+            
+            modal.classList.add('active');
+        }
+
+        // 레이어 관리자 닫기
+        function closeLayerManager() {
+            const modal = document.getElementById('layerModal');
+            modal.classList.remove('active');
+        }
+
+        // 드래그 앤 드롭 관련 변수
+        let draggedItem = null;
+
+        function handleDragStart(e) {
+            draggedItem = this;
+            this.classList.add('dragging');
+            e.dataTransfer.effectAllowed = 'move';
+        }
+
+        function handleDragOver(e) {
+            if (e.preventDefault) {
+                e.preventDefault();
+            }
+            e.dataTransfer.dropEffect = 'move';
+            
+            const afterElement = getDragAfterElement(e.currentTarget.parentElement, e.clientY);
+            if (afterElement == null) {
+                e.currentTarget.parentElement.appendChild(draggedItem);
+            } else {
+                e.currentTarget.parentElement.insertBefore(draggedItem, afterElement);
+            }
+            
+            return false;
+        }
+
+        function handleDrop(e) {
+            if (e.stopPropagation) {
+                e.stopPropagation();
+            }
+            updateZIndexes();
+            return false;
+        }
+
+        function handleDragEnd(e) {
+            this.classList.remove('dragging');
+        }
+
+        function getDragAfterElement(container, y) {
+            const draggableElements = [...container.querySelectorAll('.layer-item:not(.dragging)')];
+            
+            return draggableElements.reduce((closest, child) => {
+                const box = child.getBoundingClientRect();
+                const offset = y - box.top - box.height / 2;
+                
+                if (offset < 0 && offset > closest.offset) {
+                    return { offset: offset, element: child };
+                } else {
+                    return closest;
+                }
+            }, { offset: Number.NEGATIVE_INFINITY }).element;
+        }
+
+        function updateZIndexes() {
+            const layerList = document.getElementById('layerList');
+            const items = layerList.querySelectorAll('.layer-item');
+            
+            // 역순으로 z-index 할당 (첫 번째 아이템이 가장 높은 z-index)
+            items.forEach((item, index) => {
+                const elementId = item.dataset.elementId;
+                const element = document.getElementById(elementId);
+                if (element) {
+                    element.style.zIndex = items.length - index + 5;
+                }
+            });
+        }
+
+        // 드래그 기능
+        function makeDraggable(element) {
+            let isDragging = false;
+            let currentX;
+            let currentY;
+            let initialX;
+            let initialY;
+
+            element.addEventListener('mousedown', function(e) {
+                if (e.target.classList.contains('remove-sticker') || 
+                    e.target.classList.contains('sticker-resize-handle')) {
+                    return;
+                }
+                isDragging = true;
+                initialX = e.clientX - element.offsetLeft;
+                initialY = e.clientY - element.offsetTop;
+                element.style.cursor = 'grabbing';
+            });
+
+            document.addEventListener('mousemove', function(e) {
+                if (isDragging) {
+                    e.preventDefault();
+                    currentX = e.clientX - initialX;
+                    currentY = e.clientY - initialY;
+                    element.style.left = currentX + 'px';
+                    element.style.top = currentY + 'px';
+                }
+            });
+
+            document.addEventListener('mouseup', function() {
+                if (isDragging) {
+                    isDragging = false;
+                    element.style.cursor = 'move';
+                }
+            });
+        }
+
+        // 크기 조절 기능
+        function makeResizable(element, handle) {
+            let isResizing = false;
+            let startWidth, startHeight, startX, startY;
+
+            handle.addEventListener('mousedown', function(e) {
+                e.stopPropagation();
+                isResizing = true;
+                startWidth = element.offsetWidth;
+                startHeight = element.offsetHeight;
+                startX = e.clientX;
+                startY = e.clientY;
+            });
+
+            document.addEventListener('mousemove', function(e) {
+                if (isResizing) {
+                    e.preventDefault();
+                    const width = startWidth + (e.clientX - startX);
+                    const height = startHeight + (e.clientY - startY);
+                    const size = Math.max(50, Math.min(width, height, 500)); // 최소 50px, 최대 500px
+                    element.style.width = size + 'px';
+                    element.style.height = size + 'px';
+                }
+            });
+
+            document.addEventListener('mouseup', function() {
+                isResizing = false;
+            });
+        }
+
+        // 이미지로 다운로드
+        async function downloadImage() {
+            const template = document.getElementById('template');
+            
+            // 템플릿 복제본 생성
+            const clone = template.cloneNode(true);
+            clone.id = 'template-clone';
+            
+            // 복제본을 화면 밖에 배치하고 1200x1300 크기로 설정
+            clone.style.position = 'fixed';
+            clone.style.left = '-9999px';
+            clone.style.top = '0';
+            clone.style.width = '1200px';
+            clone.style.maxWidth = '1200px';
+            clone.style.height = '1300px';
+            clone.style.margin = '0';
+            clone.style.overflow = 'visible';
+            clone.style.display = 'flex';
+            clone.style.flexDirection = 'column';
+            clone.style.gap = '15px';
+            
+            document.body.appendChild(clone);
+            
+            // 헤더 높이 고정
+            const header = clone.querySelector('.header');
+            if (header) {
+                header.style.height = '420px';
+                header.style.minHeight = '420px';
+                header.style.maxHeight = '420px';
+                header.style.flex = 'none';
+            }
+            
+            // 그리드 높이 고정
+            const grid = clone.querySelector('.grid');
+            if (grid) {
+                grid.style.height = 'auto';
+                grid.style.flex = '1';
+                grid.style.display = 'grid';
+                grid.style.gridTemplateColumns = 'repeat(3, 1fr)';
+                grid.style.gridTemplateRows = 'repeat(2, 1fr)';
+                grid.style.gap = '30px';  // 20px * 1.5
+                grid.style.padding = '45px';  // 30px * 1.5
+                grid.style.paddingBottom = '60px';  // 40px * 1.5
+            }
+            
+            // 복제본에서 오버레이, 버튼 등 제거
+            const overlays = clone.querySelectorAll('.upload-overlay, .header-overlay');
+            overlays.forEach(overlay => overlay.style.display = 'none');
+            
+            const removeBtns = clone.querySelectorAll('.remove-sticker, .sticker-resize-handle, .remove-btn');
+            removeBtns.forEach(btn => btn.style.display = 'none');
+
+            const editables = clone.querySelectorAll('.editable');
+            editables.forEach(el => {
+                el.style.outline = 'none';
+            });
+            
+            // 렌더링을 위한 충분한 대기
+            await new Promise(resolve => setTimeout(resolve, 300));
+            
+            try {
+                const canvas = await html2canvas(clone, {
+                    backgroundColor: '#ffffff',
+                    scale: 1,
+                    width: 1200,
+                    height: 1300,
+                    x: 0,
+                    y: 0,
+                    logging: false,
+                    useCORS: true,
+                    allowTaint: true,
+                    scrollY: 0,
+                    scrollX: 0
+                });
+                
+                const link = document.createElement('a');
+                link.download = 'pair-template.png';
+                link.href = canvas.toDataURL();
+                link.click();
+            } catch (error) {
+                alert('이미지 다운로드 중 오류가 발생했습니다.');
+                console.error(error);
+            }
+            
+            // 복제본 제거
+            document.body.removeChild(clone);
+        }
+    </script>
+</body>
+</html>
